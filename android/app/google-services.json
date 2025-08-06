@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "131620422924",
+    "project_id": "todocleanarchi",
+    "storage_bucket": "todocleanarchi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131620422924:android:375bb8f22da790e2157529",
+        "android_client_info": {
+          "package_name": "com.example.clean_archite_todo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCn-FV5lEHD_MJAaGQfYib9IepDJmnBY3Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
