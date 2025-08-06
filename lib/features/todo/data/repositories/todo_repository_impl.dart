@@ -1,6 +1,4 @@
 import 'package:clean_archite_todo/features/todo/data/dataSources/todo_dataSource.dart';
-import 'package:clean_archite_todo/features/todo/data/model/firebase_todo_model.dart';
-import 'package:clean_archite_todo/features/todo/data/model/hive_todo_model.dart';
 import 'package:clean_archite_todo/features/todo/domain/entities/todo.dart';
 import 'package:clean_archite_todo/features/todo/domain/repositories/todo_repository.dart';
 
@@ -15,24 +13,19 @@ class TodoRepositoryImpl implements TodoRepository {
 
   @override
   Future<List<Todo>> getTodos() async {
-    final localTodos = await localDataSource.fetchTodos();
-    return localTodos;
+    return await localDataSource.fetchTodos();
   }
 
   @override
   Future<void> addTodo(Todo todo) async {
-    final localModel = HiveTodoModel.fromEntity(todo);
-    final remoteModel = FirebaseTodoModel.fromEntity(todo);
-    await localDataSource.addTodo(localModel);
-    await remoteDataSource.addTodo(remoteModel);
+    await localDataSource.addTodo(todo);
+    await remoteDataSource.addTodo(todo);
   }
 
   @override
   Future<void> updateTodo(Todo todo) async {
-    final localModel = HiveTodoModel.fromEntity(todo);
-    final remoteModel = FirebaseTodoModel.fromEntity(todo);
-    await localDataSource.updateTodo(localModel);
-    await remoteDataSource.updateTodo(remoteModel);
+    await localDataSource.updateTodo(todo);
+    await remoteDataSource.updateTodo(todo);
   }
 
   @override
