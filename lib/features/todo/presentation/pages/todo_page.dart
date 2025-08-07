@@ -18,83 +18,8 @@ class TodoPage extends StatelessWidget {
       appBar: _buildAppbar(),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Row(
-              children: [
-                _buildAddTaskField(),
-                SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: () {
-                    final text = addController.text.trim();
-                    if (text.isNotEmpty) {
-                      final todo = Todo(
-                        id: DateTime.now().toIso8601String(),
-                        title: text,
-                        isCompleted: false,
-                      );
-                      controller.addNewTodo(todo);
-                      addController.clear();
-                    }
-                  },
-                  child: Text("Add", style: TextStyle(color: AppColor().black)),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Obx(
-              () => ListView.builder(
-                itemCount: controller.todos.length,
-                itemBuilder: (_, index) {
-                  final todo = controller.todos[index];
-                  return Card(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    child: ListTile(
-                      leading: Checkbox(
-                        value: todo.isCompleted,
-                        activeColor: AppColor().grey,
-                        onChanged: (value) {
-                          final updated = Todo(
-                            id: todo.id,
-                            title: todo.title,
-                            isCompleted: value ?? false,
-                          );
-                          controller.updateExistingTodo(updated);
-                        },
-                      ),
-                      title: Text(
-                        todo.title,
-                        style: TextStyle(
-                          decoration: todo.isCompleted
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                        ),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.edit, color: AppColor().blue),
-                            onPressed: () {
-                              _showEditDialog(context, todo, controller);
-                            },
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.delete, color: AppColor().red),
-                            onPressed: () => controller.deleteTodoById(todo.id),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+          _buildInputRow(controller),
+          _buildTodoList(controller, context),
         ],
       ),
     );
@@ -116,15 +41,121 @@ class TodoPage extends StatelessWidget {
     );
   }
 
+  Widget _buildInputRow(TodoController controller) {
+    return Padding(
+      padding: const EdgeInsets.all(12.0),
+      child: Row(
+        children: [
+          _buildAddTaskField(),
+          SizedBox(width: 8),
+          _buildAddButton(controller),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAddTaskField() {
     return Expanded(
       child: TextField(
         controller: addController,
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           hintText: "Enter task",
           border: OutlineInputBorder(),
         ),
       ),
+    );
+  }
+
+  Widget _buildAddButton(TodoController controller) {
+    return ElevatedButton(
+      onPressed: () {
+        final text = addController.text.trim();
+        if (text.isNotEmpty) {
+          final todo = Todo(
+            id: DateTime.now().toIso8601String(),
+            title: text,
+            isCompleted: false,
+          );
+          controller.addNewTodo(todo);
+          addController.clear();
+        }
+      },
+      child: Text("Add", style: TextStyle(color: AppColor().black)),
+    );
+  }
+
+  Widget _buildTodoList(TodoController controller, BuildContext context) {
+    return Expanded(
+      child: Obx(
+        () => ListView.builder(
+          itemCount: controller.todos.length,
+          itemBuilder: (_, index) {
+            final todo = controller.todos[index];
+            return _buildTodoCard(todo, controller, context);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTodoCard(
+    Todo todo,
+    TodoController controller,
+    BuildContext context,
+  ) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: ListTile(
+        leading: _buildCheckbox(todo, controller),
+        title: _buildTodoTitle(todo),
+        trailing: _buildActionButtons(todo, controller, context),
+      ),
+    );
+  }
+
+  Widget _buildCheckbox(Todo todo, TodoController controller) {
+    return Checkbox(
+      value: todo.isCompleted,
+      activeColor: AppColor().grey,
+      onChanged: (value) {
+        final updated = Todo(
+          id: todo.id,
+          title: todo.title,
+          isCompleted: value ?? false,
+        );
+        controller.updateExistingTodo(updated);
+      },
+    );
+  }
+
+  Widget _buildTodoTitle(Todo todo) {
+    return Text(
+      todo.title,
+      style: TextStyle(
+        decoration: todo.isCompleted
+            ? TextDecoration.lineThrough
+            : TextDecoration.none,
+      ),
+    );
+  }
+
+  Widget _buildActionButtons(
+    Todo todo,
+    TodoController controller,
+    BuildContext context,
+  ) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: Icon(Icons.edit, color: AppColor().blue),
+          onPressed: () => _showEditDialog(context, todo, controller),
+        ),
+        IconButton(
+          icon: Icon(Icons.delete, color: AppColor().red),
+          onPressed: () => controller.deleteTodoById(todo.id),
+        ),
+      ],
     );
   }
 
@@ -138,10 +169,10 @@ class TodoPage extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Edit Task"),
+        title: Text("Edit Task"),
         content: TextField(
           controller: editController,
-          decoration: const InputDecoration(border: OutlineInputBorder()),
+          decoration: InputDecoration(border: OutlineInputBorder()),
         ),
         actions: [
           TextButton(
@@ -152,11 +183,11 @@ class TodoPage extends StatelessWidget {
                 Navigator.of(context).pop();
               }
             },
-            child: const Text("Save"),
+            child: Text("Save"),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text("Cancel"),
+            child: Text("Cancel"),
           ),
         ],
       ),
